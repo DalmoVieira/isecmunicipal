@@ -1,0 +1,21 @@
+{
+    "name": "gov-br/e-sic",
+    "description": "Sistema Eletrônico do Serviço de Informação ao Cidadão",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "ext-pdo": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "ESIC\\": "app/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Dalmo Vieira",
+            "email": "dalmo@rioclaro.rj.gov.br"
+        }
+    ]
+}
