@@ -1,7 +1,7 @@
 <?php
 class Database {
     private $host = "localhost";
-    private $db_name = "esic_db";
+    private $db_name = "e_sic";
     private $username = "root";
     private $password = "";
     public $conn;

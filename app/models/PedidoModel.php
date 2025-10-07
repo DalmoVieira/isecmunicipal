@@ -9,13 +9,18 @@ class PedidoModel {
     
     public function criar($dados) {
         try {
-            // Gerar protocolo único
-            $protocolo = date('Ymd') . substr(uniqid(), -4);
+            // Gerar protocolo único com prefixo ESIC
+            $protocolo = 'ESIC-' . date('Ymd') . '-' . substr(uniqid(), -4);
+            
+            // Calcular prazo de resposta (20 dias a partir da data atual)
+            $prazo_resposta = date('Y-m-d', strtotime('+20 days'));
             
             $query = "INSERT INTO " . $this->table . " 
-                    (protocolo, titulo, descricao, solicitante_id, data_criacao)
+                    (protocolo, titulo, descricao, solicitante_id, 
+                     prazo_resposta, status, data_criacao)
                     VALUES 
-                    (:protocolo, :titulo, :descricao, :solicitante_id, NOW())";
+                    (:protocolo, :titulo, :descricao, :solicitante_id, 
+                     :prazo_resposta, 'pendente', NOW())";
             
             $stmt = $this->db->prepare($query);
             
@@ -23,6 +28,7 @@ class PedidoModel {
             $stmt->bindParam(':titulo', $dados['titulo']);
             $stmt->bindParam(':descricao', $dados['descricao']);
             $stmt->bindParam(':solicitante_id', $_SESSION['user_id'] ?? null);
+            $stmt->bindParam(':prazo_resposta', $prazo_resposta);
             
             if ($stmt->execute()) {
                 return $protocolo;
@@ -47,7 +53,7 @@ public function buscarPorProtocolo($protocolo) {
     $protocolo = strtoupper($protocolo);
     
     $query = "SELECT * FROM {$this->table} WHERE protocolo = :protocolo";
-    $stmt = $this->conn->prepare($query);
+    $stmt = $this->db->prepare($query);
     $stmt->bindParam(":protocolo", $protocolo);
     $stmt->execute();
     
@@ -97,8 +103,11 @@ private function calcularStatusPrazo($dias_restantes, $status) {
  * @return array Lista de pedidos do requerente
  */
 public function buscarPorEmail($email) {
-    $query = "SELECT * FROM {$this->table} WHERE email_requerente = :email ORDER BY data_pedido DESC";
-    $stmt = $this->conn->prepare($query);
+    $query = "SELECT p.* FROM {$this->table} p 
+              INNER JOIN usuarios u ON p.solicitante_id = u.id 
+              WHERE u.email = :email 
+              ORDER BY p.data_criacao DESC";
+    $stmt = $this->db->prepare($query);
     $stmt->bindParam(":email", $email);
     $stmt->execute();
     
